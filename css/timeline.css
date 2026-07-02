@@ -1,0 +1,263 @@
+/* ============================================================
+   FlowDay — 时间轴样式 (Timeline)
+   ============================================================
+   说明：
+   - 24 小时垂直时间轴的专用样式
+   - 每小时一个时间刻度，任务以色块显示在对应时间段
+   - 支持拖拽调整任务时间段（拖拽交互在 JS 中实现）
+   - 当前时间指示器自动跟随实际时间
+   ============================================================ */
+
+
+/* ========================
+   📐 时间轴容器
+   ======================== */
+
+.timeline {
+  position: relative;
+  /* 每小时 60px 高度，24 小时 = 1440px */
+  --hour-height: 60px;
+  width: 100%;
+}
+
+
+/* ========================
+   ⏰ 时间刻度（左侧时间标记）
+   ======================== */
+
+.timeline__hours {
+  position: relative;
+}
+
+/* 单个小时行 */
+.timeline__hour-row {
+  position: relative;
+  height: var(--hour-height);
+  display: flex;
+  align-items: flex-start;
+  border-top: 1px solid var(--glass-border);
+}
+
+.timeline__hour-row:last-child {
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* 时间标签 */
+.timeline__hour-label {
+  width: var(--timeline-width);
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--text-tertiary);
+  text-align: right;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* 时间格子区域（放置任务块的区域） */
+.timeline__hour-content {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  border-left: 1px solid var(--glass-border);
+  margin-left: var(--space-sm);
+}
+
+/* 半小时虚线标记 */
+.timeline__hour-content::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.03);
+}
+
+[data-theme="light"] .timeline__hour-content::after {
+  border-top: 1px dashed rgba(0, 0, 0, 0.05);
+}
+
+
+/* ========================
+   📦 时间轴上的任务块
+   ======================== */
+
+.timeline__block {
+  position: absolute;
+  left: var(--space-sm);
+  right: var(--space-sm);
+  min-height: 28px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  
+  cursor: pointer;
+  overflow: hidden;
+  z-index: var(--z-base);
+  
+  /* 默认颜色（被分类色覆盖） */
+  background: var(--color-primary-bg);
+  border-left: 3px solid var(--color-primary);
+  
+  transition: 
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.timeline__block:hover {
+  transform: scale(1.02);
+  box-shadow: var(--shadow-md);
+  z-index: calc(var(--z-base) + 1);
+}
+
+/* 已完成的时间块 */
+.timeline__block.completed {
+  opacity: 0.4;
+}
+
+.timeline__block.completed::after {
+  content: '✓';
+  position: absolute;
+  right: var(--space-sm);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--fs-sm);
+  color: var(--color-success);
+}
+
+/* 时间块标题 */
+.timeline__block-title {
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 时间块时间范围 */
+.timeline__block-time {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+/* 分类颜色变体 */
+.timeline__block--work {
+  background: rgba(99, 102, 241, 0.2);
+  border-left-color: var(--cat-work);
+}
+.timeline__block--study {
+  background: rgba(139, 92, 246, 0.2);
+  border-left-color: var(--cat-study);
+}
+.timeline__block--life {
+  background: rgba(6, 214, 160, 0.2);
+  border-left-color: var(--cat-life);
+}
+.timeline__block--fitness {
+  background: rgba(249, 115, 22, 0.2);
+  border-left-color: var(--cat-fitness);
+}
+.timeline__block--commute {
+  background: rgba(59, 130, 246, 0.2);
+  border-left-color: var(--cat-commute);
+}
+.timeline__block--misc {
+  background: rgba(100, 116, 139, 0.2);
+  border-left-color: var(--cat-misc);
+}
+.timeline__block--goal {
+  background: rgba(236, 72, 153, 0.2);
+  border-left-color: var(--cat-goal);
+}
+
+
+/* ========================
+   🔴 当前时间指示器
+   ========================
+   红色横线 + 红点，标记当前时间位置
+*/
+
+.timeline__now-indicator {
+  position: absolute;
+  left: var(--timeline-width);
+  right: 0;
+  height: 2px;
+  background: var(--color-danger);
+  z-index: calc(var(--z-base) + 10);
+  pointer-events: none;
+  
+  /* 轻微发光效果 */
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+}
+
+/* 左侧红点 */
+.timeline__now-indicator::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* 当前时间文字 */
+.timeline__now-label {
+  position: absolute;
+  left: 0;
+  top: -8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: var(--fw-bold);
+  color: var(--color-danger);
+  width: var(--timeline-width);
+  text-align: right;
+  padding-right: var(--space-sm);
+}
+
+
+/* ========================
+   🔵 拖拽放置指示器
+   ======================== */
+
+.timeline__drop-indicator {
+  position: absolute;
+  left: calc(var(--timeline-width) + var(--space-sm));
+  right: var(--space-sm);
+  height: 30px;
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+.timeline__drop-indicator.visible {
+  opacity: 1;
+}
+
+
+/* ========================
+   🕐 时间冲突警告
+   ======================== */
+
+.timeline__block.conflict {
+  border: 2px solid var(--color-danger);
+  animation: shake 500ms ease;
+}
+
+.timeline__block.conflict::before {
+  content: '⚠';
+  position: absolute;
+  top: 2px;
+  right: var(--space-xs);
+  font-size: var(--fs-xs);
+}

@@ -1,0 +1,351 @@
+/* ============================================================
+   FlowDay — 动画系统 (Animations)
+   ============================================================
+   说明：
+   - 定义所有 @keyframes 关键帧动画
+   - 提供可复用的动画工具类
+   - 动画分类：入场、退场、循环、交互反馈
+   
+   使用方法：
+   在元素上添加对应的 class 即可触发动画
+   例如：<div class="animate-fade-in">内容</div>
+   ============================================================ */
+
+
+/* ========================
+   🎬 入场动画 (Entrance)
+   ======================== */
+
+/* 淡入 - 最基础的入场效果 */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 从下方滑入 - 用于卡片、列表项 */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 从上方滑入 - 用于下拉菜单、提示 */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 从左侧滑入 */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 从右侧滑入 */
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 缩放弹入 - 用于 Modal、弹窗 */
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 弹性缩放 - 用于按钮点击、完成勾选 */
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+  70% {
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+/* ========================
+   🚪 退场动画 (Exit)
+   ======================== */
+
+/* 淡出 */
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* 向下滑出 */
+@keyframes slideOutDown {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* 缩放弹出 */
+@keyframes scaleOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* 任务完成 - 划线 + 缩小 + 淡出 */
+@keyframes taskComplete {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(0.98);
+    opacity: 0.6;
+  }
+}
+
+/* 任务删除 - 向右滑出消失 */
+@keyframes taskDelete {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+    max-height: 80px;
+  }
+  50% {
+    transform: translateX(60px);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translateX(100px);
+    opacity: 0;
+    max-height: 0;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+
+/* ========================
+   🔄 循环动画 (Loop)
+   ======================== */
+
+/* 脉冲呼吸 - 用于提醒、重要标记 */
+@keyframes pulse {
+  0%, 100% { 
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% { 
+    opacity: 0.7;
+    transform: scale(1.05);
+  }
+}
+
+/* 发光脉冲 - 用于悬浮按钮 */
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: 
+      0 0 5px var(--color-primary),
+      0 0 15px rgba(124, 58, 237, 0.3);
+  }
+  50% {
+    box-shadow: 
+      0 0 10px var(--color-primary),
+      0 0 30px rgba(124, 58, 237, 0.5),
+      0 0 50px rgba(124, 58, 237, 0.2);
+  }
+}
+
+/* 旋转 - 用于加载指示器 */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 闪烁 - 用于光标、新消息提示 */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* 浮动 - 用于装饰元素 */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* 水波纹扩散 - 用于点击反馈 */
+@keyframes ripple {
+  0% {
+    transform: scale(0);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* 进度环绘制 - 用于 SVG 环形进度条 */
+@keyframes drawProgress {
+  from {
+    stroke-dashoffset: var(--progress-circumference, 283);
+  }
+  to {
+    stroke-dashoffset: var(--progress-offset, 0);
+  }
+}
+
+/* 数字递增 - 配合 JS 使用的占位动画 */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 横线划过 - 任务完成的删除线效果 */
+@keyframes strikeThrough {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* 摇晃 - 错误提示 */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+/* 彩虹渐变 - 用于特殊成就 */
+@keyframes rainbow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+
+/* ========================
+   🎭 交互反馈动画 (Interaction)
+   ======================== */
+
+/* 按钮按下反馈 */
+@keyframes buttonPress {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+/* 卡片倾斜（配合 JS 鼠标跟踪） */
+@keyframes tiltReset {
+  to {
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+  }
+}
+
+
+/* ========================
+   ✅ 动画工具类
+   ========================
+   使用方法：在 HTML 元素上添加 class
+   例如：<div class="animate-fade-in animate-delay-200">
+*/
+
+/* 基础动画类 */
+.animate-fade-in { animation: fadeIn var(--transition-base) ease forwards; }
+.animate-fade-out { animation: fadeOut var(--transition-base) ease forwards; }
+.animate-slide-up { animation: slideUp var(--transition-slow) ease forwards; }
+.animate-slide-down { animation: slideDown var(--transition-slow) ease forwards; }
+.animate-slide-left { animation: slideInLeft var(--transition-slow) ease forwards; }
+.animate-slide-right { animation: slideInRight var(--transition-slow) ease forwards; }
+.animate-scale-in { animation: scaleIn var(--transition-base) ease forwards; }
+.animate-scale-out { animation: scaleOut var(--transition-base) ease forwards; }
+.animate-bounce-in { animation: bounceIn 600ms ease forwards; }
+.animate-shake { animation: shake 500ms ease; }
+
+/* 循环动画类 */
+.animate-pulse { animation: pulse 2s ease-in-out infinite; }
+.animate-glow { animation: glowPulse 2s ease-in-out infinite; }
+.animate-spin { animation: spin 1s linear infinite; }
+.animate-float { animation: float 3s ease-in-out infinite; }
+
+/* 延迟修饰符 - 用于列表交错动画 */
+.animate-delay-100 { animation-delay: 100ms; }
+.animate-delay-200 { animation-delay: 200ms; }
+.animate-delay-300 { animation-delay: 300ms; }
+.animate-delay-400 { animation-delay: 400ms; }
+.animate-delay-500 { animation-delay: 500ms; }
+.animate-delay-600 { animation-delay: 600ms; }
+.animate-delay-700 { animation-delay: 700ms; }
+.animate-delay-800 { animation-delay: 800ms; }
+
+/* 时长修饰符 */
+.animate-fast { animation-duration: 200ms; }
+.animate-slow { animation-duration: 800ms; }
+.animate-slower { animation-duration: 1200ms; }
+
+/* 填充模式（动画结束后保持最终状态） */
+.animate-fill-both { animation-fill-mode: both; }
+
+/* 减少动画偏好（无障碍）
+   如果用户在系统设置中开启了"减少动态效果"，
+   所有动画会被替换为简单淡入 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

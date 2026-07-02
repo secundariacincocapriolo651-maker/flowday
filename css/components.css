@@ -1,0 +1,818 @@
+/* ============================================================
+   FlowDay — 组件样式 (Components)
+   ============================================================
+   说明：
+   - 定义所有可复用 UI 组件的样式
+   - 包括：按钮、输入框、卡片、标签、复选框、进度环等
+   - 每个组件使用 BEM 命名规范：.block__element--modifier
+   ============================================================ */
+
+
+/* ========================
+   🔘 按钮 (Button)
+   ======================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  
+  transition: 
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* 主按钮 - 渐变紫色 */
+.btn--primary {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: white;
+  box-shadow: var(--shadow-sm);
+}
+.btn--primary:hover {
+  box-shadow: var(--shadow-md), var(--shadow-glow-primary);
+  filter: brightness(1.1);
+}
+
+/* 次按钮 - 玻璃拟态 */
+.btn--secondary {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  color: var(--text-primary);
+}
+.btn--secondary:hover {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border-strong);
+}
+
+/* 幽灵按钮 - 仅文字 */
+.btn--ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+.btn--ghost:hover {
+  background: var(--glass-bg);
+  color: var(--text-primary);
+}
+
+/* 危险按钮 */
+.btn--danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.btn--danger:hover {
+  background: var(--color-danger);
+  color: white;
+}
+
+/* 成功按钮 */
+.btn--success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+.btn--success:hover {
+  background: var(--color-success);
+  color: white;
+}
+
+/* 图标按钮 - 圆形 */
+.btn--icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  font-size: var(--fs-lg);
+}
+
+/* 大号按钮 */
+.btn--lg {
+  padding: var(--space-md) var(--space-lg);
+  font-size: var(--fs-base);
+  border-radius: var(--radius-lg);
+}
+
+/* 小号按钮 */
+.btn--sm {
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--fs-xs);
+  border-radius: var(--radius-sm);
+}
+
+/* 日期导航箭头按钮 */
+.btn--nav {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  font-size: var(--fs-xl);
+  color: var(--text-secondary);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+}
+.btn--nav:hover {
+  color: var(--text-primary);
+  background: var(--glass-bg-strong);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-glow-primary);
+}
+
+
+/* ========================
+   📝 输入框 (Input)
+   ======================== */
+
+.input {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  
+  transition: 
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-bg);
+  background: var(--glass-bg-strong);
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* 大号输入框 */
+.input--lg {
+  padding: var(--space-md) var(--space-lg);
+  font-size: var(--fs-base);
+  border-radius: var(--radius-lg);
+}
+
+/* 文本域 */
+.textarea {
+  width: 100%;
+  padding: var(--space-md);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-family: var(--font-sans);
+  resize: vertical;
+  min-height: 100px;
+  line-height: var(--lh-relaxed);
+  
+  transition: 
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-bg);
+  outline: none;
+}
+
+/* 时间选择器 */
+.input--time {
+  width: auto;
+  min-width: 120px;
+  font-family: var(--font-mono);
+  text-align: center;
+}
+
+/* 选择器 */
+.select {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  padding-right: var(--space-xl);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  appearance: none;
+  
+  /* 下拉箭头 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  
+  transition: 
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-bg);
+  outline: none;
+}
+
+/* 下拉选项背景（防止原生白色刺眼） */
+.select option {
+  background: #2a2235;
+  color: var(--text-primary);
+  padding: var(--space-sm);
+}
+
+.select option:checked {
+  background: #3d2e4a;
+}
+
+[data-theme="light"] .select option {
+  background: #fdf6ee;
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .select option:checked {
+  background: #f5ead8;
+}
+
+/* 表单组 */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.form-group__label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+}
+
+.form-group__row {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+
+/* ========================
+   ✅ 自定义复选框 (Checkbox)
+   ========================
+   用 CSS 完全自定义复选框外观
+   原生 input 被隐藏，用 span 模拟外观
+*/
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.checkbox__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.checkbox__mark {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--glass-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  
+  transition: 
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-spring);
+}
+
+.checkbox__input:checked + .checkbox__mark {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+  border-color: var(--color-accent);
+  transform: scale(1.1);
+}
+
+/* 对勾图标（CSS 绘制） */
+.checkbox__mark::after {
+  content: '';
+  display: none;
+  width: 6px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.checkbox__input:checked + .checkbox__mark::after {
+  display: block;
+  animation: bounceIn 400ms ease;
+}
+
+/* 悬浮效果 */
+.checkbox:hover .checkbox__mark {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-bg);
+}
+
+
+/* ========================
+   🏷️ 标签 (Tag / Badge)
+   ======================== */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  
+  transition: 
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+/* 优先级标签 */
+.tag--priority-high {
+  background: var(--priority-high-bg);
+  color: var(--priority-high);
+  border: 1px solid var(--priority-high-border);
+}
+.tag--priority-medium {
+  background: var(--priority-medium-bg);
+  color: var(--priority-medium);
+  border: 1px solid var(--priority-medium-border);
+}
+.tag--priority-low {
+  background: var(--priority-low-bg);
+  color: var(--priority-low);
+  border: 1px solid var(--priority-low-border);
+}
+
+/* 分类标签 */
+.tag--cat { border: 1px solid transparent; }
+.tag--cat-work { background: rgba(99, 102, 241, 0.15); color: var(--cat-work); border-color: rgba(99, 102, 241, 0.3); }
+.tag--cat-study { background: rgba(139, 92, 246, 0.15); color: var(--cat-study); border-color: rgba(139, 92, 246, 0.3); }
+.tag--cat-life { background: rgba(6, 214, 160, 0.15); color: var(--cat-life); border-color: rgba(6, 214, 160, 0.3); }
+.tag--cat-fitness { background: rgba(249, 115, 22, 0.15); color: var(--cat-fitness); border-color: rgba(249, 115, 22, 0.3); }
+.tag--cat-commute { background: rgba(59, 130, 246, 0.15); color: var(--cat-commute); border-color: rgba(59, 130, 246, 0.3); }
+.tag--cat-misc { background: rgba(100, 116, 139, 0.15); color: var(--cat-misc); border-color: rgba(100, 116, 139, 0.3); }
+.tag--cat-goal { background: rgba(236, 72, 153, 0.15); color: var(--cat-goal); border-color: rgba(236, 72, 153, 0.3); }
+.tag--cat-custom { background: rgba(251, 191, 36, 0.15); color: #fbbf24; border-color: rgba(251, 191, 36, 0.3); }
+
+/* 筛选标签（可点击） */
+.filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-secondary);
+  
+  transition: 
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.filter-tag:hover {
+  background: var(--glass-bg-strong);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.filter-tag.active {
+  background: var(--color-primary-bg);
+  border-color: var(--color-primary);
+  color: var(--color-primary-light);
+}
+
+/* ＋ 添加分类按钮 */
+.filter-tag--add {
+  border-style: dashed;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  opacity: 0.7;
+  font-weight: var(--fw-bold);
+  min-width: 32px;
+  justify-content: center;
+}
+
+.filter-tag--add:hover {
+  opacity: 1;
+  background: var(--color-primary-bg);
+  transform: translateY(-1px) scale(1.05);
+}
+
+/* 用户自定义分类标签 */
+.filter-tag--custom {
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fbbf24;
+}
+
+.filter-tag--custom:hover {
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.filter-tag--custom.active {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: #fbbf24;
+}
+
+/* ========================
+   📋 任务卡片 (Task Item)
+   ======================== */
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-xs);
+  border-radius: var(--radius-md);
+  
+  background: var(--bg-card);
+  border: 1px solid transparent;
+  
+  cursor: grab;
+  user-select: none;
+  
+  transition: 
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    opacity var(--transition-base);
+}
+
+.task-item:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--glass-border);
+  transform: translateX(4px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* 拖拽中的状态 */
+.task-item.dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+  border: 1px dashed var(--color-primary);
+}
+
+/* 拖拽放置目标高亮 */
+.task-item.drag-over {
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+/* 已完成的任务 */
+.task-item.completed {
+  opacity: 0.5;
+}
+
+.task-item.completed .task-item__title {
+  text-decoration: line-through;
+  color: var(--text-tertiary);
+}
+
+/* 逾期任务 */
+.task-item.overdue {
+  border-left: 3px solid var(--color-danger);
+}
+
+/* 任务内容区 */
+.task-item__content {
+  flex: 1;
+  min-width: 0;  /* 防止内容撑破 flex 布局 */
+}
+
+.task-item__title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  margin-bottom: 2px;
+  position: relative;
+}
+
+/* 完成划线动画 */
+.task-item.completed .task-item__title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 1.5px;
+  background: var(--text-tertiary);
+  animation: strikeThrough 300ms ease forwards;
+}
+
+.task-item__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+.task-item__time {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+}
+
+/* 任务操作按钮区 */
+.task-item__actions {
+  display: flex;
+  gap: var(--space-2xs);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.task-item:hover .task-item__actions {
+  opacity: 1;
+}
+
+
+/* ========================
+   📊 进度环 (Progress Ring)
+   ========================
+   使用 SVG 实现的环形进度条
+*/
+
+.progress-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-ring__svg {
+  transform: rotate(-90deg);  /* 从12点方向开始 */
+}
+
+.progress-ring__bg {
+  fill: none;
+  stroke: var(--glass-border);
+  stroke-width: 4;
+}
+
+.progress-ring__fill {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 800ms ease;
+}
+
+.progress-ring__text {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+}
+
+.progress-ring__label {
+  font-size: var(--fs-2xs);
+  color: var(--text-secondary);
+  text-align: center;
+  margin-top: var(--space-xs);
+}
+
+
+/* ========================
+   🍅 番茄钟组件 (Pomodoro)
+   ======================== */
+
+.pomodoro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.pomodoro__timer {
+  font-family: var(--font-mono);
+  font-size: var(--fs-4xl);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+  letter-spacing: 0.05em;
+}
+
+.pomodoro__status {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.pomodoro__controls {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+
+/* ========================
+   📌 置顶区组件
+   ======================== */
+
+.pinned-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.pinned-input__icon {
+  font-size: var(--fs-xl);
+  flex-shrink: 0;
+}
+
+.pinned-input__field {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--glass-border);
+  padding: var(--space-sm) 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  
+  transition: border-color var(--transition-fast);
+}
+
+.pinned-input__field:focus {
+  outline: none;
+  border-bottom-color: var(--color-primary);
+}
+
+.pinned-input__field::placeholder {
+  color: var(--text-tertiary);
+  font-weight: var(--fw-normal);
+}
+
+
+/* ========================
+   📊 统计数字组件
+   ======================== */
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  margin-top: var(--space-xs);
+}
+
+.stat-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  margin-top: var(--space-sm);
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+}
+
+.stat-trend--up {
+  color: var(--color-success);
+  background: var(--color-success-bg);
+}
+
+.stat-trend--down {
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+}
+
+
+/* ========================
+   🌙 主题切换开关
+   ======================== */
+
+.theme-switch {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  cursor: pointer;
+  
+  transition: background-color var(--transition-base);
+}
+
+.theme-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  
+  transition: transform var(--transition-spring);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="light"] .theme-switch__thumb {
+  transform: translateX(24px);
+}
+
+
+/* ========================
+   🏷️ 区域标题组件
+   ======================== */
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.section-title__icon {
+  font-size: var(--fs-lg);
+}
+
+.section-title__count {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  font-weight: var(--fw-normal);
+  font-family: var(--font-mono);
+}
+
+
+/* ========================
+   💬 空状态插画
+   ======================== */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3xl);
+  text-align: center;
+}
+
+.empty-state__emoji {
+  font-size: 64px;
+  margin-bottom: var(--space-md);
+  animation: float 3s ease-in-out infinite;
+}
+
+.empty-state__title {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+  margin-bottom: var(--space-xs);
+}
+
+.empty-state__desc {
+  font-size: var(--fs-sm);
+  color: var(--text-tertiary);
+  max-width: 300px;
+}

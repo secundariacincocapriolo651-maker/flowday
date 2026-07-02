@@ -1,0 +1,239 @@
+/* ============================================================
+   FlowDay — 基础样式 (Base Styles)
+   ============================================================
+   说明：
+   - CSS 重置：消除浏览器默认样式差异
+   - 引入 Google Fonts 字体
+   - 全局基础样式（滚动条、选中文字、焦点轮廓等）
+   - 通用工具类（隐藏、截断等）
+   ============================================================ */
+
+/* ========================
+   📦 Google Fonts 引入
+   ========================
+   Inter: 主字体，现代无衬线体，适合 UI
+   JetBrains Mono: 等宽字体，用于时间/数字显示
+*/
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+
+/* ========================
+   🔄 CSS 重置 (Modern Reset)
+   ========================
+   基于 Josh Comeau 的 Modern CSS Reset
+   https://www.joshwcomeau.com/css/custom-css-reset/
+*/
+
+/* 使用 border-box 模型：padding 和 border 包含在 width 内 */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* 移除所有元素的默认 margin */
+* {
+  margin: 0;
+  padding: 0;
+}
+
+/* 优化文字渲染 + 设置全局字体 */
+html {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: var(--lh-normal);
+  -webkit-font-smoothing: antialiased;  /* macOS 字体平滑 */
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;             /* 平滑滚动 */
+}
+
+/* 页面主体样式 */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;  /* 防止横向滚动 */
+  
+  /* 主题切换时的平滑过渡 */
+  transition: 
+    background-color var(--transition-theme),
+    color var(--transition-theme);
+}
+
+/* 图片和媒体元素自适应 */
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* 表单元素继承字体 */
+input, button, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+/* 段落文字防止溢出 */
+p, h1, h2, h3, h4, h5, h6 {
+  overflow-wrap: break-word;
+}
+
+/* 标题字体粗细 */
+h1, h2, h3 {
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+h4, h5, h6 {
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+/* 移除列表默认样式 */
+ul, ol {
+  list-style: none;
+}
+
+/* 链接样式 */
+a {
+  color: var(--color-primary-light);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+a:hover {
+  color: var(--color-primary);
+}
+
+/* 按钮重置 */
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  outline: none;
+  font: inherit;
+  color: inherit;
+}
+
+
+/* ========================
+   📜 自定义滚动条
+   ========================
+   使用半透明滚动条，配合玻璃拟态风格
+*/
+
+/* Webkit (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-full);
+  transition: background var(--transition-fast);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* 亮色主题滚动条 */
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+}
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+[data-theme="light"] * {
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+
+
+/* ========================
+   ✨ 文字选中样式
+   ======================== */
+::selection {
+  background: var(--color-primary);
+  color: white;
+}
+
+
+/* ========================
+   🎯 焦点轮廓样式
+   ========================
+   使用主色调发光效果替代浏览器默认蓝框
+   只在键盘导航时显示（focus-visible）
+*/
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* 鼠标点击不显示焦点轮廓 */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+
+/* ========================
+   🔧 通用工具类
+   ======================== */
+
+/* 视觉隐藏但保留给屏幕阅读器 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* 文字截断（单行省略号） */
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 等宽字体（用于数字/时间） */
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* 主题切换过渡（应用在需要过渡的元素上） */
+.theme-transition {
+  transition: 
+    background-color var(--transition-theme),
+    color var(--transition-theme),
+    border-color var(--transition-theme),
+    box-shadow var(--transition-theme);
+}
+
+/* 禁用交互 */
+.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 隐藏元素 */
+.hidden {
+  display: none !important;
+}
+
+/* 不可见但占位 */
+.invisible {
+  visibility: hidden;
+}

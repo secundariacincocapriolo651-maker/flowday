@@ -1,0 +1,243 @@
+/* ============================================================
+   FlowDay — 响应式样式 (Responsive)
+   ============================================================
+   说明：
+   - 使用 Mobile First 策略（先写移动端，再用 min-width 扩展）
+   - 断点：
+     - 小手机: < 480px
+     - 大手机: 480px - 768px
+     - 平板:   768px - 1024px
+     - 桌面:   > 1024px
+   ============================================================ */
+
+
+/* ========================
+   📱 小手机 (< 480px)
+   ========================
+   默认样式即适配小手机
+*/
+
+/* 统计卡片改为单列 */
+@media (max-width: 479px) {
+  .stats-section {
+    grid-template-columns: 1fr;
+    gap: var(--space-sm);
+  }
+
+  .header {
+    padding: 0 var(--space-md);
+  }
+
+  .header__date-main {
+    font-size: var(--fs-base);
+  }
+
+  .main-content {
+    padding: var(--space-md) var(--space-md) calc(var(--fab-size) + var(--space-2xl));
+    gap: var(--space-md);
+  }
+
+  /* 任务卡片简化 */
+  .task-item {
+    padding: var(--space-sm);
+    gap: var(--space-sm);
+  }
+
+  .task-item__meta {
+    flex-wrap: wrap;
+  }
+
+  /* Modal 全屏 */
+  .modal {
+    max-width: 100%;
+    max-height: 100vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    margin-top: auto;
+  }
+
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  /* 日记区域 textarea 减小 */
+  .journal-section.expanded .journal-section__body {
+    max-height: 250px;
+  }
+
+  /* 悬浮按钮减小 */
+  .fab {
+    width: 48px;
+    height: 48px;
+    bottom: var(--space-md);
+    right: var(--space-md);
+    font-size: var(--fs-xl);
+  }
+
+  /* 时间轴每小时高度缩小 */
+  .timeline {
+    --hour-height: 48px;
+  }
+
+  .timeline__hour-label {
+    width: 40px;
+    font-size: 9px;
+  }
+
+  /* 筛选标签可横向滚动 */
+  .tasks-section__filters {
+    padding: var(--space-xs) var(--space-md);
+    gap: var(--space-2xs);
+  }
+
+  .filter-tag {
+    font-size: 10px;
+    padding: 2px var(--space-sm);
+  }
+}
+
+
+/* ========================
+   📱 大手机 (480px - 768px)
+   ======================== */
+
+@media (min-width: 480px) and (max-width: 767px) {
+  /* 统计卡片保持单行三列但更紧凑 */
+  .stats-section {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-sm);
+  }
+
+  .stat-card {
+    padding: var(--space-md);
+  }
+
+  .stat-value {
+    font-size: var(--fs-2xl);
+  }
+}
+
+
+/* ========================
+   📟 平板 (768px - 1024px)
+   ======================== */
+
+@media (min-width: 768px) {
+  .main-content {
+    padding: var(--space-xl) var(--space-xl) calc(var(--fab-size) + var(--space-3xl));
+  }
+
+  /* 时间轴恢复标准高度 */
+  .timeline {
+    --hour-height: 60px;
+  }
+
+  /* 时间轴区域滚动高度增大 */
+  .timeline-section__body {
+    max-height: 500px;
+  }
+}
+
+
+/* ========================
+   🖥️ 桌面 (> 1024px)
+   ======================== */
+
+@media (min-width: 1024px) {
+  .main-content {
+    padding: var(--space-2xl) var(--space-xl) calc(var(--fab-size) + var(--space-3xl));
+    gap: var(--space-xl);
+  }
+
+  /* 统计卡片增大间距 */
+  .stats-section {
+    gap: var(--space-lg);
+  }
+
+  .stat-card {
+    padding: var(--space-xl);
+  }
+
+  /* 悬浮按钮位置微调 */
+  .fab {
+    bottom: var(--space-2xl);
+    right: var(--space-2xl);
+  }
+
+  /* 任务操作按钮始终可见（桌面端鼠标方便操作） */
+  .task-item__actions {
+    opacity: 0.4;
+  }
+  .task-item:hover .task-item__actions {
+    opacity: 1;
+  }
+
+  /* 时间轴更大的滚动区域 */
+  .timeline-section__body {
+    max-height: 600px;
+  }
+}
+
+
+/* ========================
+   🖥️ 大屏 (> 1400px)
+   ======================== */
+
+@media (min-width: 1400px) {
+  :root {
+    --max-content-width: 1400px;
+  }
+
+  .main-content {
+    padding: var(--space-2xl) var(--space-2xl) calc(var(--fab-size) + var(--space-3xl));
+  }
+}
+
+
+/* ========================
+   🌙 系统暗色模式偏好
+   ========================
+   如果用户没有手动选择主题，
+   自动跟随系统暗色/亮色偏好
+*/
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    /* 如果没有 data-theme 属性，跟随系统 */
+    /* 这里不直接设置变量，而是通过 JS 检测后设置 data-theme */
+  }
+}
+
+
+/* ========================
+   🖨️ 打印样式
+   ======================== */
+
+@media print {
+  /* 隐藏不需要打印的元素 */
+  .fab,
+  .header__actions,
+  #particles-canvas,
+  #celebration-canvas,
+  .toast-container {
+    display: none !important;
+  }
+
+  /* 移除动画和透明效果 */
+  * {
+    animation: none !important;
+    transition: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+
+  .task-item {
+    border: 1px solid #ddd;
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,680 @@
+/* ============================================================
+   FlowDay — 页面布局 (Layout)
+   ============================================================
+   说明：
+   - 定义页面整体布局结构（CSS Grid + Flexbox）
+   - 5 个主要区域：头部、置顶、统计、时间轴+任务、日记
+   - 采用单列纵向布局，适合日程类应用
+   
+   布局结构：
+   ┌────────────────────────────────────┐
+   │          .header (固定顶部)         │
+   ├────────────────────────────────────┤
+   │         .main-content              │
+   │  ┌──────────────────────────────┐  │
+   │  │      .pinned-section         │  │
+   │  ├──────────────────────────────┤  │
+   │  │      .stats-section          │  │
+   │  ├──────────────────────────────┤  │
+   │  │     .timeline-section        │  │
+   │  ├──────────────────────────────┤  │
+   │  │      .tasks-section          │  │
+   │  ├──────────────────────────────┤  │
+   │  │     .journal-section         │  │
+   │  └──────────────────────────────┘  │
+   └────────────────────────────────────┘
+   ============================================================ */
+
+
+/* ========================
+   📦 应用容器
+   ======================== */
+
+/* 最外层容器，包含粒子画布和所有内容 */
+.app-container {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* 粒子背景画布 - 固定在页面最底层 */
+#particles-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-particles);
+  pointer-events: none;  /* 不阻挡鼠标交互 */
+}
+
+/* 庆祝烟花画布 - 固定在最顶层 */
+#celebration-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-celebration);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+#celebration-canvas.active {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+
+/* ========================
+   🔝 头部区域 (Header)
+   ========================
+   固定在顶部，包含日期导航和主题切换
+*/
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  height: var(--header-height);
+  padding: 0 var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  /* 玻璃拟态效果 */
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-border);
+  
+  transition: 
+    background-color var(--transition-theme),
+    border-color var(--transition-theme);
+}
+
+/* 头部左侧：日期导航 */
+.header__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* 头部中间：当前日期显示 */
+.header__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 200px;
+}
+
+.header__date-main {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.header__date-sub {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+/* 头部右侧：主题切换等操作 */
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+
+/* ========================
+   📄 主内容区域
+   ======================== */
+
+.main-content {
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-lg) calc(var(--fab-size) + var(--space-3xl));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+
+/* ========================
+   📌 置顶重要事项区域
+   ======================== */
+
+.pinned-section {
+  position: relative;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-lg);
+  
+  /* 渐变边框效果 */
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  
+  transition: 
+    background-color var(--transition-theme),
+    border-color var(--transition-theme);
+}
+
+.pinned-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+}
+
+
+/* ========================
+   📊 统计卡片区域
+   ======================== */
+
+.stats-section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+}
+
+/* 单个统计卡片 */
+.stat-card {
+  position: relative;
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  
+  /* 玻璃拟态 */
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  
+  transition: 
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    background-color var(--transition-theme);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg), var(--shadow-glow-primary);
+  background: var(--bg-card-hover);
+}
+
+/* 统计卡片装饰光效 */
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    circle,
+    rgba(124, 58, 237, 0.08) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+
+/* ========================
+   🕐 时间轴区域
+   ======================== */
+
+.timeline-section {
+  position: relative;
+  border-radius: var(--radius-lg);
+  
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  
+  overflow: hidden;
+  transition: 
+    background-color var(--transition-theme),
+    border-color var(--transition-theme);
+}
+
+/* 时间轴头部 */
+.timeline-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* 时间轴滚动容器 */
+.timeline-section__body {
+  position: relative;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 0 var(--space-md);
+}
+
+
+/* ========================
+   📋 任务列表区域
+   ======================== */
+
+.tasks-section {
+  border-radius: var(--radius-lg);
+  
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  
+  overflow: hidden;
+  transition: 
+    background-color var(--transition-theme),
+    border-color var(--transition-theme);
+}
+
+/* 任务区域头部（含筛选标签） */
+.tasks-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* 分类筛选标签栏 */
+.tasks-section__filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid var(--glass-border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 任务列表容器 */
+.tasks-section__list {
+  padding: var(--space-sm);
+  min-height: 100px;
+}
+
+/* 空状态 */
+.tasks-section__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3xl) var(--space-lg);
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.tasks-section__empty-icon {
+  font-size: 48px;
+  margin-bottom: var(--space-md);
+  opacity: 0.5;
+}
+
+
+/* ========================
+   📓 每日随笔区域
+   ======================== */
+
+.journal-section {
+  border-radius: var(--radius-lg);
+  
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  
+  overflow: hidden;
+  transition: 
+    background-color var(--transition-theme),
+    border-color var(--transition-theme);
+}
+
+/* 日记头部（可点击折叠） */
+.journal-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition-fast);
+}
+
+.journal-section__header:hover {
+  background: var(--bg-card-hover);
+}
+
+.journal-section.expanded .journal-section__header {
+  border-bottom-color: var(--glass-border);
+}
+
+/* 折叠箭头 */
+.journal-section__toggle {
+  transition: transform var(--transition-base);
+  color: var(--text-secondary);
+}
+
+.journal-section.expanded .journal-section__toggle {
+  transform: rotate(180deg);
+}
+
+/* 日记内容区 */
+.journal-section__body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height var(--transition-slow) ease;
+}
+
+.journal-section.expanded .journal-section__body {
+  max-height: 400px;
+}
+
+
+/* ========================
+   ➕ 悬浮添加按钮 (FAB)
+   ======================== */
+
+.fab {
+  position: fixed;
+  bottom: var(--space-xl);
+  right: var(--space-xl);
+  width: var(--fab-size);
+  height: var(--fab-size);
+  border-radius: var(--radius-full);
+  z-index: var(--z-fab);
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  /* 渐变背景 */
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: white;
+  font-size: var(--fs-2xl);
+  
+  box-shadow: var(--shadow-lg), var(--shadow-glow-primary);
+  cursor: pointer;
+  
+  transition: 
+    transform var(--transition-spring),
+    box-shadow var(--transition-base);
+}
+
+.fab:hover {
+  transform: scale(1.1) rotate(90deg);
+  box-shadow: var(--shadow-xl), var(--shadow-glow-primary);
+}
+
+.fab:active {
+  transform: scale(0.95);
+}
+
+
+/* ========================
+   🪟 Modal 弹窗布局
+   ======================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-backdrop);
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+  
+  opacity: 0;
+  visibility: hidden;
+  transition: 
+    opacity var(--transition-base),
+    visibility var(--transition-base);
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  
+  transform: scale(0.9) translateY(20px);
+  transition: transform var(--transition-spring);
+}
+
+.modal-backdrop.active .modal {
+  transform: scale(1) translateY(0);
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-lg);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.modal__body {
+  padding: var(--space-lg);
+}
+
+.modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-top: 1px solid var(--glass-border);
+}
+
+
+/* ========================
+   🔔 Toast 通知布局
+   ======================== */
+
+.toast-container {
+  position: fixed;
+  top: calc(var(--header-height) + var(--space-md));
+  right: var(--space-lg);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg);
+  
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  
+  animation: slideInRight var(--transition-slow) ease forwards;
+  min-width: 280px;
+  max-width: 400px;
+}
+
+.toast.exiting {
+  animation: slideOutDown var(--transition-base) ease forwards;
+}
+
+
+/* ========================
+   📅 日历弹窗布局
+   ======================== */
+
+.calendar-popup {
+  position: absolute;
+  top: calc(100% + var(--space-sm));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-dropdown);
+  
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  padding: var(--space-md);
+  min-width: 320px;
+  
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%) translateY(-10px);
+  transition: 
+    opacity var(--transition-base),
+    visibility var(--transition-base),
+    transform var(--transition-base);
+}
+
+.calendar-popup.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 日历内部结构 */
+.calendar {
+  width: 100%;
+}
+
+.calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+  padding: 0 var(--space-xs);
+}
+
+.calendar__month {
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+/* 星期标题行 */
+.calendar__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.calendar__weekdays span {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--text-tertiary);
+  padding: var(--space-xs) 0;
+}
+
+/* 日期格子 - 7列网格 */
+.calendar__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calendar__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 38px;
+  height: 38px;
+  margin: 0 auto;
+  border-radius: 50%;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: 
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.calendar__day:hover {
+  background: var(--glass-bg-strong);
+  transform: scale(1.1);
+}
+
+.calendar__day--empty {
+  cursor: default;
+  pointer-events: none;
+}
+
+/* 今天 */
+.calendar__day--today {
+  font-weight: var(--fw-bold);
+  color: var(--color-primary-light);
+  background: var(--color-primary-bg);
+}
+
+/* 选中日期 */
+.calendar__day--selected {
+  background: var(--color-primary) !important;
+  color: #fff !important;
+  font-weight: var(--fw-bold);
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+  transform: scale(1.05);
+}
+
+/* 任务圆点指示器 */
+.calendar__dot {
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-warning);
+}
+
+.calendar__dot--done {
+  background: var(--color-success);
+}
+
+/* 上月/下月的日期（灰色淡化） */
+.calendar__day--other {
+  color: var(--text-tertiary);
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}

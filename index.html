@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <!--
+    ============================================================
+    FlowDay — 精美每日规划器
+    ============================================================
+    一个开源的、视觉惊艳的每日时间规划与待办事项 Web 应用。
+    技术栈：纯 HTML + CSS + Vanilla JavaScript，零依赖。
+    
+    页面结构：
+    1. 顶部：日期栏 + 主题切换
+    2. 置顶：今日最重要的事
+    3. 统计：完成率、专注时长、连续打卡
+    4. 时间轴：24小时可视化
+    5. 任务列表：分类筛选 + 拖拽排序
+    6. 日记：可折叠的每日随笔
+    7. 悬浮按钮：快速新增任务
+    ============================================================
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FlowDay - 精美每日规划器，让你的每一天都井然有序。开源免费，支持暗色主题、拖拽排序、时间轴视图。">
+  <meta name="keywords" content="待办事项, 日程规划, 每日计划, todolist, planner, FlowDay">
+  <meta name="author" content="FlowDay Team">
+  <meta name="theme-color" content="#0a0e27">
+  
+  <title>FlowDay — 精美每日规划器</title>
+  
+  <!-- Favicon (使用 emoji 作为临时 favicon) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+  
+  <!-- CSS 样式表（按依赖顺序加载） -->
+  <link rel="stylesheet" href="css/variables.css">   <!-- 1. 设计令牌 -->
+  <link rel="stylesheet" href="css/base.css">         <!-- 2. 基础重置 -->
+  <link rel="stylesheet" href="css/animations.css">   <!-- 3. 动画定义 -->
+  <link rel="stylesheet" href="css/layout.css">       <!-- 4. 页面布局 -->
+  <link rel="stylesheet" href="css/components.css">   <!-- 5. 组件样式 -->
+  <link rel="stylesheet" href="css/timeline.css">     <!-- 6. 时间轴样式 -->
+  <link rel="stylesheet" href="css/responsive.css">   <!-- 7. 响应式适配 -->
+</head>
+
+<body>
+  <!-- ============================================================
+       📦 应用容器
+       包裹所有内容，提供相对定位上下文
+       ============================================================ -->
+  <div class="app-container" id="app">
+
+    <!-- 🎨 粒子背景画布 (Canvas)
+         由 particles.js 控制，渲染动态粒子流动效果
+         position: fixed，始终在最底层 -->
+    <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+    <!-- 🎆 庆祝烟花画布 (Canvas)
+         由 celebrations.js 控制，任务完成时触发
+         position: fixed，始终在最顶层 -->
+    <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+
+    <!-- ============================================================
+         🔝 顶部头部区域
+         固定在页面顶部，包含：
+         - 左侧：日期前后导航箭头
+         - 中间：当前日期显示 + 日历弹窗
+         - 右侧：主题切换开关
+         ============================================================ -->
+    <header class="header" id="header">
+      <!-- 日期导航 -->
+      <nav class="header__nav" aria-label="日期导航">
+        <button class="btn btn--nav" id="btn-prev-day" title="前一天" aria-label="前一天">
+          ◀
+        </button>
+        <button class="btn btn--ghost btn--sm" id="btn-today" title="回到今天">
+          今天
+        </button>
+        <button class="btn btn--nav" id="btn-next-day" title="后一天" aria-label="后一天">
+          ▶
+        </button>
+      </nav>
+
+      <!-- 当前日期显示（点击可弹出日历选择器） -->
+      <div class="header__date" id="header-date" role="button" tabindex="0" aria-label="选择日期">
+        <span class="header__date-main" id="date-display">2026年7月2日</span>
+        <span class="header__date-sub" id="date-weekday">星期四</span>
+
+        <!-- 📅 日历弹窗（点击日期时显示） -->
+        <div class="calendar-popup" id="calendar-popup" role="dialog" aria-label="日历选择">
+          <div class="calendar" id="calendar">
+            <!-- 日历头部：月份导航 -->
+            <div class="calendar__header">
+              <button class="btn btn--ghost btn--sm" id="cal-prev-month" aria-label="上个月">◀</button>
+              <span class="calendar__month" id="cal-month-display">2026年7月</span>
+              <button class="btn btn--ghost btn--sm" id="cal-next-month" aria-label="下个月">▶</button>
+            </div>
+            <!-- 星期标题行 -->
+            <div class="calendar__weekdays">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+            <!-- 日期格子（由 JS 动态生成） -->
+            <div class="calendar__days" id="cal-days">
+              <!-- JS 动态渲染 -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧操作区 -->
+      <div class="header__actions">
+        <!-- 回收站按钮 -->
+        <button class="btn btn--ghost btn--icon" id="btn-recycle-bin" title="回收站" aria-label="查看回收站">
+          🗑️
+        </button>
+        <!-- 番茄钟按钮 -->
+        <button class="btn btn--ghost btn--icon" id="btn-pomodoro" title="番茄专注" aria-label="打开番茄专注模式">
+          🍅
+        </button>
+        <!-- 模板导入按钮 -->
+        <button class="btn btn--ghost btn--icon" id="btn-templates" title="模板导入" aria-label="导入日程模板">
+          📋
+        </button>
+        <!-- 主题切换 -->
+        <div class="theme-switch" id="theme-switch" role="switch" tabindex="0" aria-label="切换主题" aria-checked="false">
+          <div class="theme-switch__thumb">🌙</div>
+        </div>
+      </div>
+    </header>
+
+
+    <!-- ============================================================
+         📄 主内容区域
+         所有内容区段在这里纵向排列
+         max-width 限制，自动居中
+         ============================================================ -->
+    <main class="main-content" id="main-content">
+
+      <!-- ============================================================
+           📌 置顶重要事项
+           用户可以输入今日最重要的一件事
+           始终显示在最上方，不会被其他内容淹没
+           ============================================================ -->
+      <section class="pinned-section animate-slide-up" id="pinned-section">
+        <div class="pinned-input">
+          <span class="pinned-input__icon">📌</span>
+          <input 
+            type="text" 
+            class="pinned-input__field" 
+            id="pinned-input"
+            placeholder="今日最重要的一件事是..."
+            maxlength="100"
+            aria-label="今日最重要的事"
+          >
+        </div>
+        <!-- 置顶任务卡片（由 JS 动态渲染） -->
+        <div class="pinned-task" id="pinned-task" style="display: none;">
+          <span class="pinned-task__icon">📌</span>
+          <div class="pinned-task__content">
+            <span class="pinned-task__title" id="pinned-task-title"></span>
+            <span class="pinned-task__meta" id="pinned-task-meta"></span>
+          </div>
+          <button class="btn btn--ghost btn--sm" id="pinned-task-unpin" title="取消置顶">✕</button>
+        </div>
+      </section>
+
+
+      <!-- ============================================================
+           📊 统计卡片区域
+           三张玻璃拟态卡片，显示核心数据：
+           1. 完成率（环形进度条）
+           2. 专注时长（番茄钟累计）
+           3. 连续打卡天数
+           ============================================================ -->
+      <section class="stats-section" id="stats-section" aria-label="今日统计">
+        
+        <!-- 卡片 1：完成率 -->
+        <div class="stat-card animate-slide-up animate-delay-100">
+          <div style="display: flex; align-items: center; gap: var(--space-md);">
+            <!-- SVG 环形进度条 -->
+            <div class="progress-ring">
+              <svg class="progress-ring__svg" width="72" height="72" viewBox="0 0 72 72">
+                <!-- 背景环 -->
+                <circle class="progress-ring__bg" cx="36" cy="36" r="30"/>
+                <!-- 进度环（stroke-dasharray 和 dashoffset 由 JS 控制） -->
+                <circle 
+                  class="progress-ring__fill" 
+                  id="progress-ring-fill"
+                  cx="36" cy="36" r="30"
+                  stroke-dasharray="188.5"
+                  stroke-dashoffset="188.5"
+                />
+              </svg>
+              <span class="progress-ring__text" id="progress-percent">0%</span>
+            </div>
+            <div>
+              <div class="stat-label">今日完成率</div>
+              <div class="stat-value" id="stat-completed" style="font-size: var(--fs-2xl);">
+                <span id="stat-done-count">0</span>/<span id="stat-total-count">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡片 2：专注时长 -->
+        <div class="stat-card animate-slide-up animate-delay-200">
+          <div class="stat-label">🍅 专注时长</div>
+          <div class="stat-value font-mono" id="stat-focus-time">0h 0m</div>
+          <div class="stat-trend stat-trend--up" id="stat-focus-trend">
+            <span>📈</span>
+            <span id="stat-focus-sessions">0 个番茄</span>
+          </div>
+        </div>
+
+        <!-- 卡片 3：连续打卡 -->
+        <div class="stat-card animate-slide-up animate-delay-300">
+          <div class="stat-label">🔥 连续打卡</div>
+          <div class="stat-value font-mono" id="stat-streak">0</div>
+          <div class="stat-label">天</div>
+        </div>
+      </section>
+
+
+      <!-- ============================================================
+           🕐 24小时时间轴区域
+           可视化展示全天日程安排
+           任务以色块形式显示在对应时间段
+           红色指示器标记当前时间
+           ============================================================ -->
+      <section class="timeline-section animate-slide-up animate-delay-400" id="timeline-section">
+        <!-- 时间轴头部 -->
+        <div class="timeline-section__header">
+          <div class="section-title">
+            <span class="section-title__icon">🕐</span>
+            <span>时间轴</span>
+            <span class="section-title__count" id="timeline-task-count">0 项日程</span>
+          </div>
+          <div>
+            <button class="btn btn--ghost btn--sm" id="btn-scroll-to-now" title="跳转到当前时间">
+              现在 ▼
+            </button>
+          </div>
+        </div>
+
+        <!-- 时间轴主体（可滚动） -->
+        <div class="timeline-section__body" id="timeline-body">
+          <div class="timeline" id="timeline">
+            <!-- 当前时间指示器（由 JS 定位） -->
+            <div class="timeline__now-indicator" id="now-indicator" style="display: none;">
+              <span class="timeline__now-label" id="now-label">12:00</span>
+            </div>
+            <!-- 24 个小时行（由 JS 动态生成） -->
+            <div class="timeline__hours" id="timeline-hours">
+              <!-- JS 动态渲染 -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ============================================================
+           📋 任务列表区域
+           支持分类筛选、拖拽排序
+           ============================================================ -->
+      <section class="tasks-section animate-slide-up" id="tasks-section">
+        <!-- 任务区域头部 -->
+        <div class="tasks-section__header">
+          <div class="section-title">
+            <span class="section-title__icon">📋</span>
+            <span>任务清单</span>
+            <span class="section-title__count" id="task-count">0 项任务</span>
+          </div>
+          <div style="display: flex; gap: var(--space-xs);">
+            <button class="btn btn--ghost btn--sm" id="btn-sort-priority" title="按优先级排序">
+              排序 ↕
+            </button>
+          </div>
+        </div>
+
+        <!-- 分类筛选标签栏 -->
+        <div class="tasks-section__filters" id="task-filters">
+          <button class="filter-tag active" data-filter="all">全部</button>
+          <button class="filter-tag" data-filter="work">💼 工作</button>
+          <button class="filter-tag" data-filter="study">📚 学习</button>
+          <button class="filter-tag" data-filter="life">🏠 生活</button>
+          <button class="filter-tag" data-filter="fitness">💪 健身</button>
+          <button class="filter-tag" data-filter="commute">🚌 通勤</button>
+          <button class="filter-tag" data-filter="misc">📎 琐事</button>
+          <button class="filter-tag" data-filter="goal">🎯 目标</button>
+          <!-- 用户自定义标签会动态插入到这里 -->
+          <button class="filter-tag filter-tag--add" id="btn-add-custom-tag" title="添加自定义分类">＋</button>
+        </div>
+
+        <!-- 任务列表容器 -->
+        <div class="tasks-section__list" id="task-list">
+          <!-- 空状态（当没有任务时显示） -->
+          <div class="empty-state" id="task-empty-state">
+            <div class="empty-state__emoji">✨</div>
+            <div class="empty-state__title">还没有任务</div>
+            <div class="empty-state__desc">点击右下角的 ＋ 按钮添加你的第一个任务吧！</div>
+          </div>
+          <!-- 任务项由 JS 动态渲染到这里 -->
+        </div>
+      </section>
+
+
+      <!-- ============================================================
+           📓 每日随笔区域
+           可折叠的文本输入区
+           用于记录今日心情、总结、明日计划
+           ============================================================ -->
+      <section class="journal-section animate-slide-up" id="journal-section">
+        <!-- 可点击折叠的头部 -->
+        <div class="journal-section__header" id="journal-toggle" role="button" tabindex="0" aria-expanded="false">
+          <div class="section-title">
+            <span class="section-title__icon">📓</span>
+            <span>今日随笔</span>
+          </div>
+          <span class="journal-section__toggle" aria-hidden="true">▼</span>
+        </div>
+
+        <!-- 日记内容区（默认折叠） -->
+        <div class="journal-section__body" id="journal-body">
+          <div style="padding: var(--space-md) var(--space-lg) var(--space-lg);">
+            <textarea 
+              class="textarea" 
+              id="journal-textarea"
+              placeholder="写下今天的心情、总结或明日计划..."
+              rows="6"
+              aria-label="今日随笔内容"
+            ></textarea>
+            <div style="display: flex; justify-content: flex-end; margin-top: var(--space-sm);">
+              <button class="btn btn--secondary btn--sm" id="btn-save-journal">
+                💾 保存
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+
+    <!-- ============================================================
+         ➕ 悬浮添加按钮 (FAB)
+         固定在右下角，点击打开新增任务弹窗
+         ============================================================ -->
+    <button class="fab animate-glow" id="fab-add-task" title="新增任务" aria-label="新增任务">
+      ＋
+    </button>
+
+
+    <!-- ============================================================
+         🪟 Modal: 新增/编辑任务弹窗
+         ============================================================ -->
+    <div class="modal-backdrop" id="task-modal-backdrop">
+      <div class="modal" id="task-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <!-- 弹窗头部 -->
+        <div class="modal__header">
+          <h2 id="modal-title" style="font-size: var(--fs-lg);">新增任务</h2>
+          <button class="btn btn--ghost btn--icon" id="btn-close-modal" aria-label="关闭">✕</button>
+        </div>
+
+        <!-- 弹窗内容 -->
+        <div class="modal__body">
+          <form id="task-form" autocomplete="off">
+            <!-- 任务标题 -->
+            <div class="form-group" style="margin-bottom: var(--space-md);">
+              <label class="form-group__label" for="task-title">任务标题 *</label>
+              <input type="text" class="input" id="task-title" placeholder="输入任务名称..." required maxlength="100">
+            </div>
+
+            <!-- 详情备注 -->
+            <div class="form-group" style="margin-bottom: var(--space-md);">
+              <label class="form-group__label" for="task-notes">详情备注</label>
+              <textarea class="textarea" id="task-notes" placeholder="添加更多细节..." rows="3" style="min-height: 60px;"></textarea>
+            </div>
+
+            <!-- 时间段 -->
+            <div class="form-group" style="margin-bottom: var(--space-md);">
+              <label class="form-group__label">时间段</label>
+              <div class="form-group__row">
+                <input type="time" class="input input--time" id="task-start-time">
+                <span style="color: var(--text-tertiary);">→</span>
+                <input type="time" class="input input--time" id="task-end-time">
+              </div>
+            </div>
+
+            <!-- 优先级 + 分类（同行） -->
+            <div class="form-group__row" style="margin-bottom: var(--space-md); gap: var(--space-md);">
+              <!-- 优先级 -->
+              <div class="form-group" style="flex: 1;">
+                <label class="form-group__label" for="task-priority">优先级</label>
+                <select class="select" id="task-priority">
+                  <option value="medium">🟡 中</option>
+                  <option value="high">🔴 高</option>
+                  <option value="low">🟢 低</option>
+                </select>
+              </div>
+              <!-- 分类 -->
+              <div class="form-group" style="flex: 1;">
+                <label class="form-group__label" for="task-category">分类</label>
+                <select class="select" id="task-category">
+                  <option value="work">💼 工作</option>
+                  <option value="study">📚 学习</option>
+                  <option value="life">🏠 生活</option>
+                  <option value="fitness">💪 健身</option>
+                  <option value="commute">🚌 通勤</option>
+                  <option value="misc">📎 琐事</option>
+                  <option value="goal">🎯 目标</option>
+                  <!-- 用户自定义分类由 JS 动态添加 -->
+                </select>
+                <input type="text" class="input" id="task-custom-category" placeholder="输入自定义分类名称..." maxlength="20" style="display: none; margin-top: var(--space-xs);">
+              </div>
+            </div>
+
+            <!-- 重复设置 -->
+            <div class="form-group" style="margin-bottom: var(--space-md);">
+              <label class="form-group__label" for="task-repeat">重复周期</label>
+              <select class="select" id="task-repeat">
+                <option value="none">不重复</option>
+                <option value="daily">每天重复</option>
+                <option value="weekdays">工作日重复</option>
+                <option value="weekly">每周重复</option>
+              </select>
+            </div>
+
+            <!-- 目标拆解：子任务 -->
+            <div class="form-group" style="margin-bottom: var(--space-md);">
+              <label class="form-group__label">子任务（可选）</label>
+              <div id="subtask-list">
+                <!-- JS 动态添加 -->
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-add-subtask" style="margin-top: var(--space-xs);">
+                ＋ 添加子任务
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 弹窗底部 -->
+        <div class="modal__footer">
+          <button class="btn btn--secondary" id="btn-cancel-task">取消</button>
+          <button class="btn btn--primary" id="btn-save-task">保存任务</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         🪟 Modal: 番茄专注模式弹窗
+         ============================================================ -->
+    <div class="modal-backdrop" id="pomodoro-modal-backdrop">
+      <div class="modal" id="pomodoro-modal" role="dialog" aria-modal="true" aria-labelledby="pomodoro-title">
+        <div class="modal__header">
+          <h2 id="pomodoro-title" style="font-size: var(--fs-lg);">🍅 番茄专注</h2>
+          <button class="btn btn--ghost btn--icon" id="btn-close-pomodoro" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal__body">
+          <div class="pomodoro">
+            <!-- 选择任务 -->
+            <select class="select" id="pomodoro-task-select" style="margin-bottom: var(--space-md);">
+              <option value="">选择一个任务进行专注...</option>
+              <!-- JS 动态填充 -->
+            </select>
+            
+            <!-- 倒计时显示 -->
+            <div class="pomodoro__timer" id="pomodoro-timer">25:00</div>
+            <div class="pomodoro__status" id="pomodoro-status">准备开始</div>
+            
+            <!-- 控制按钮 -->
+            <div class="pomodoro__controls">
+              <button class="btn btn--primary btn--lg" id="btn-pomodoro-start">▶ 开始</button>
+              <button class="btn btn--secondary btn--lg hidden" id="btn-pomodoro-pause">⏸ 暂停</button>
+              <button class="btn btn--danger btn--lg hidden" id="btn-pomodoro-reset">⏹ 重置</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         🪟 Modal: 回收站弹窗
+         ============================================================ -->
+    <div class="modal-backdrop" id="recycle-modal-backdrop">
+      <div class="modal" id="recycle-modal" role="dialog" aria-modal="true" aria-labelledby="recycle-title">
+        <div class="modal__header">
+          <h2 id="recycle-title" style="font-size: var(--fs-lg);">🗑️ 回收站</h2>
+          <button class="btn btn--ghost btn--icon" id="btn-close-recycle" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal__body">
+          <p style="font-size: var(--fs-sm); color: var(--text-secondary); margin-bottom: var(--space-md);">
+            已删除的任务保留 7 天，之后自动清除。
+          </p>
+          <div id="recycle-list">
+            <!-- JS 动态渲染 -->
+            <div class="empty-state" id="recycle-empty">
+              <div class="empty-state__emoji">🧹</div>
+              <div class="empty-state__title">回收站是空的</div>
+              <div class="empty-state__desc">删除的任务会暂存在这里</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--danger btn--sm" id="btn-clear-recycle">清空回收站</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         🪟 Modal: 模板选择弹窗
+         ============================================================ -->
+    <div class="modal-backdrop" id="templates-modal-backdrop">
+      <div class="modal" id="templates-modal" role="dialog" aria-modal="true" aria-labelledby="templates-title">
+        <div class="modal__header">
+          <h2 id="templates-title" style="font-size: var(--fs-lg);">📋 日程模板</h2>
+          <button class="btn btn--ghost btn--icon" id="btn-close-templates" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal__body">
+          <p style="font-size: var(--fs-sm); color: var(--text-secondary); margin-bottom: var(--space-md);">
+            选择一个模板，一键导入预设日程安排。
+          </p>
+          <div id="template-list" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <!-- 模板卡片由 JS 动态生成 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         🔔 Toast 通知容器
+         通知消息会动态添加到这里
+         ============================================================ -->
+    <div class="toast-container" id="toast-container" aria-live="polite">
+      <!-- JS 动态添加 toast -->
+    </div>
+
+  </div><!-- /.app-container -->
+
+
+  <!-- ============================================================
+       📜 JavaScript 模块（按依赖顺序加载）
+       ============================================================ -->
+  <script src="js/store.js"></script>          <!-- 1. 数据管理（最先加载） -->
+  <script src="js/themeToggle.js"></script>    <!-- 2. 主题切换 -->
+  <script src="js/particles.js"></script>      <!-- 3. 粒子背景 -->
+  <script src="js/celebrations.js"></script>   <!-- 4. 庆祝动画 -->
+  <script src="js/dateNav.js"></script>        <!-- 5. 日期导航 -->
+  <script src="js/taskManager.js"></script>    <!-- 6. 任务管理 -->
+  <script src="js/timeline.js"></script>       <!-- 7. 时间轴 -->
+  <script src="js/dragDrop.js"></script>       <!-- 8. 拖拽排序 -->
+  <script src="js/statistics.js"></script>     <!-- 9. 统计数据 -->
+  <script src="js/journal.js"></script>        <!-- 10. 每日随笔 -->
+  <script src="js/recycleBin.js"></script>     <!-- 11. 回收站 -->
+  <script src="js/notifications.js"></script>  <!-- 12. 提醒通知 -->
+  <script src="js/pomodoro.js"></script>       <!-- 13. 番茄钟 -->
+  <script src="js/templates.js"></script>      <!-- 14. 模板导入 -->
+  <script src="js/app.js"></script>            <!-- 15. 主入口（最后加载） -->
+</body>
+</html>
